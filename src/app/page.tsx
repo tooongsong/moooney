@@ -75,7 +75,7 @@ export default async function HomePage() {
         </div>
 
         {/* RIGHT: recent transactions */}
-        <section className="pt-8 d-col-side d-sticky d-divide-l">
+        <section className="pt-8 lg:pt-0 d-col-side d-sticky d-divide-l">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-soft">Recent</h2>
             {recent.length > 0 && (

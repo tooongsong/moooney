@@ -45,8 +45,9 @@ export default async function SettingsPage() {
   return (
     <div className="d-max-md max-lg:max-w-md mx-auto px-6 min-h-screen bg-paper pb-16">
       {/* Back */}
-      <div className="pt-5 pb-2 flex items-center gap-3">
-        <Link href="/" className="text-ink-faint hover:text-ink transition-colors -ml-1">
+      <div className="pt-5 lg:pt-8 pb-2 flex items-center gap-3">
+        {/* Phone only: desktop reaches Settings from the sidebar, like every other top-level page. */}
+        <Link href="/" className="d-mobile-only text-ink-faint hover:text-ink transition-colors -ml-1">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <p className="text-[9px] font-bold uppercase tracking-widest text-ink-faint">Settings</p>

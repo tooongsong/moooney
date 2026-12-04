@@ -58,10 +58,10 @@ export default async function AccountsPage({
           </Link>
         </div>
       ) : (
-        <div className="d-split">
+        <div className="d-split lg:pt-8">
           <div className="d-split-main">
           {/* ── Net Worth hero ── */}
-          <section className="pt-3 pb-5">
+          <section className="pt-3 lg:pt-0 pb-5">
             {/* Page identity — small, not a headline */}
             <p className="text-[9px] font-bold uppercase tracking-widest text-ink-faint mb-3">Accounts</p>
 

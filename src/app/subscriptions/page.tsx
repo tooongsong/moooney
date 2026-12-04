@@ -67,7 +67,7 @@ export default async function SubscriptionsPage({
       ) : (
         <>
           {/* ── What the standing commitment costs ── */}
-          <section className="pt-3 pb-5">
+          <section className="pt-3 pb-5 lg:pt-8">
             {heading('mb-3')}
             <ResponsiveAmount value={view.monthlyTotal} baseSize={68} minSize={28} className="mb-3" split />
             {/* "equivalent", not "spend": a yearly subscription contributes a

@@ -43,7 +43,7 @@ export default async function HistoryPage({
       <div className="d-row d-gap-md">
 
         {/* Filters */}
-        <section className="pt-4 pb-6 space-y-4 d-col-nav d-sticky">
+        <section className="pt-4 lg:pt-0 pb-6 space-y-4 d-col-nav d-sticky">
           <p className="text-[9px] font-bold uppercase tracking-widest text-ink-faint">History</p>
           <SearchInput placeholder="Search…" />
           <HistoryPeriodNav currentYear={currentYear} currentMonth={currentMonth} />
@@ -52,7 +52,7 @@ export default async function HistoryPage({
         </section>
 
         {/* Transaction list */}
-        <section className="d-col-grow d-divide-l d-pt">
+        <section className="d-col-grow d-divide-l lg:pt-5">
           <HistoryList transactions={data} />
         </section>
       </div>

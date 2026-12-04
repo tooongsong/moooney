@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, Pencil } from 'lucide-react';
-import { AccountTypeIcon } from '@/components/AccountTypeIcon';
+import { PageHeader } from '@/components/PageHeader';
+import { HeaderIconButton } from '@/components/HeaderIconButton';
 import { AccountLedger } from '@/components/AccountLedger';
 import { BottomNav } from '@/components/BottomNav';
 import { EditBalanceDialog } from '@/components/EditBalanceDialog';
@@ -28,25 +29,11 @@ export default async function AccountDetailPage({
 
   return (
     <div className="d-max-lg max-lg:max-w-md mx-auto px-6 min-h-screen bg-paper pb-28">
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-paper -mx-6 px-6 pt-[calc(env(safe-area-inset-top)+1rem)] pb-4 flex items-center justify-between border-b border-line">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link href="/accounts" className="shrink-0 -ml-1 p-1 text-ink-faint hover:text-ink transition-colors">
-            <ChevronLeft className="h-5 w-5" />
-          </Link>
-          <div className="flex items-center gap-2 min-w-0">
-            <AccountTypeIcon type={detail.type} className="h-4 w-4 text-ink-faint shrink-0" />
-            <span className="text-xl font-bold tracking-tight text-ink truncate">{detail.name}</span>
-          </div>
-        </div>
-        <Link
-          href="/settings"
-          className="shrink-0 -mr-1 p-1 text-ink-faint hover:text-ink transition-colors"
-          title="Manage accounts"
-        >
-          <Pencil className="h-4 w-4" />
-        </Link>
-      </header>
+      <PageHeader
+        left={<HeaderIconButton href="/accounts" className="-ml-2" aria-label="Back to accounts"><ChevronLeft /></HeaderIconButton>}
+        title={detail.name}
+        right={<HeaderIconButton href="/settings" className="-mr-2" aria-label="Manage accounts"><Pencil /></HeaderIconButton>}
+      />
 
       {/* Balance hero */}
       <section className="pt-8 pb-6 border-b border-line">
