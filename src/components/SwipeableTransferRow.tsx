@@ -112,7 +112,7 @@ export function SwipeableTransferRow({ transfer, onDeleted, balanceAfter }: Swip
             </span>
             <span className="flex items-baseline gap-1 text-[10px] font-semibold uppercase tracking-widest text-ink-faint mt-0.5">
               <span className="truncate">
-                Transfer · {formatDate(transfer.date, { day: 'numeric', month: 'short' })}
+                {transfer.note || 'Transfer'} · {formatDate(transfer.date, { day: 'numeric', month: 'short' })}
               </span>
               {balanceAfter !== undefined && (
                 <span className="shrink-0 tabular-nums">· {formatSignedCurrency(balanceAfter)}</span>
