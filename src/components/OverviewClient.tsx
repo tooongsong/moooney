@@ -195,6 +195,9 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
               {data.net >= 0 ? '+' : '−'}{formatCurrency(Math.abs(data.net))}
             </span>
           </span>
+        </div>
+        {/* Averages on their own line, under the totals they are derived from. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm">
           {data.dailyAverage !== undefined && (
             <span className="text-ink-faint">Spent/day <span className="font-bold text-ink tabular-nums">{formatCurrency(data.dailyAverage)}</span></span>
           )}
