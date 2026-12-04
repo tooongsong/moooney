@@ -322,6 +322,7 @@ export async function getCategoryDetail(
       .slice(0, DETAIL_TRANSACTION_LIMIT)
       .map((r) => ({
         id: r.id,
+        type: r.type,
         merchant: r.merchant,
         date: r.date,
         amount: Number(r.amount) || 0,

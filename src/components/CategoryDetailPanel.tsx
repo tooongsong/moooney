@@ -68,7 +68,7 @@ export function CategoryDetailPanel({ detail }: { detail: Detail }) {
                 </span>
               </span>
               <span className="text-base font-bold tabular-nums shrink-0">
-                −{formatCurrency(t.amount)}
+                {t.type === 'expense' ? '−' : '+'}{formatCurrency(t.amount)}
               </span>
             </Link>
           ))
