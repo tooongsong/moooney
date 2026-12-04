@@ -11,8 +11,9 @@ export interface AggregateResult {
   categoryTotals: { name: string; value: number }[];
 }
 
-// Mirrors the exact type-branching rule getHomeData always used: expense adds
-// to spend, income adds to income, refund subtracts from spend. Any other
+// Expense adds to spend and its category, income adds to income, refund
+// subtracts from both spend and its category (so a split cost like a
+// reimbursed down payment shows net). Any other
 // type (balance_adjustment, or a future type) contributes nothing — there is
 // deliberately no trailing else/default branch, same as the original inline
 // loop this was extracted from.
@@ -29,6 +30,7 @@ export function aggregateTransactions(txns: AggregateInput[]): AggregateResult {
       income += t.amount;
     } else if (t.type === 'refund') {
       spend -= t.amount;
+      categoryTotals.set(t.category, (categoryTotals.get(t.category) || 0) - t.amount);
     }
   }
 
@@ -38,6 +40,7 @@ export function aggregateTransactions(txns: AggregateInput[]): AggregateResult {
     net: income - spend,
     categoryTotals: Array.from(categoryTotals.entries())
       .map(([name, value]) => ({ name, value }))
+      .filter((c) => c.value > 0) // a refund-only category has nothing to draw
       .sort((a, b) => b.value - a.value),
   };
 }

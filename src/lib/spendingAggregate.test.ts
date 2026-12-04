@@ -15,18 +15,14 @@ test('income adds to income, not spend, and does not create a category total', (
   assert.deepEqual(r.categoryTotals, []);
 });
 
-test('refund subtracts from overall spend but does not touch category totals', () => {
-  // Matches getHomeData's original, unrefactored behavior exactly: the old
-  // inline loop's refund branch only ever did `monthSpend -= amt` — it never
-  // touched categoryTotals (only the expense branch does). This looks like an
-  // asymmetry, but changing it would be a behavior change, and Task 2
-  // requires getHomeData's output to stay byte-for-byte identical.
+test('refund subtracts from overall spend and from its category', () => {
   const r = aggregateTransactions([
     { type: 'expense', amount: 100, category: 'Shopping' },
     { type: 'refund', amount: 30, category: 'Shopping' },
+    { type: 'refund', amount: 10, category: 'Food' },
   ]);
-  assert.equal(r.spend, 70);
-  assert.deepEqual(r.categoryTotals, [{ name: 'Shopping', value: 100 }]);
+  assert.equal(r.spend, 60);
+  assert.deepEqual(r.categoryTotals, [{ name: 'Shopping', value: 70 }]);
 });
 
 test('balance_adjustment and any other unrecognized type contribute nothing', () => {
