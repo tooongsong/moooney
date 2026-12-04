@@ -15,6 +15,15 @@ test('income adds to income, not spend, and does not create a category total', (
   assert.deepEqual(r.categoryTotals, []);
 });
 
+test('income from Family is not counted as income', () => {
+  const r = aggregateTransactions([
+    { type: 'income', amount: 1000, category: 'Family' },
+    { type: 'income', amount: 200, category: 'payroll' },
+  ]);
+  assert.equal(r.income, 200);
+  assert.equal(r.net, 200);
+});
+
 test('refund subtracts from overall spend and from its category', () => {
   const r = aggregateTransactions([
     { type: 'expense', amount: 100, category: 'Shopping' },

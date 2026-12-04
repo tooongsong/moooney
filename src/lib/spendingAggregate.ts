@@ -1,3 +1,6 @@
+/** Income categories kept out of the Income total (balances still count them). */
+const NOT_EARNED_INCOME = new Set(['Family']);
+
 export interface AggregateInput {
   type: string;
   amount: number;
@@ -27,7 +30,8 @@ export function aggregateTransactions(txns: AggregateInput[]): AggregateResult {
       spend += t.amount;
       categoryTotals.set(t.category, (categoryTotals.get(t.category) || 0) + t.amount);
     } else if (t.type === 'income') {
-      income += t.amount;
+      // Money from family lands in the account but isn't earnings.
+      if (!NOT_EARNED_INCOME.has(t.category)) income += t.amount;
     } else if (t.type === 'refund') {
       spend -= t.amount;
       categoryTotals.set(t.category, (categoryTotals.get(t.category) || 0) - t.amount);
