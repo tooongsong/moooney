@@ -188,7 +188,7 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
           {data.label} SPENDING
         </p>
         <AnimatedAmount value={data.spend} />
-        <div className="flex items-center gap-4 mt-3 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-sm">
           <span className="text-ink-faint">Income <span className="font-bold text-ink tabular-nums">{formatCurrency(data.income)}</span></span>
           <span className="text-ink-faint">
             Net <span className={`font-bold tabular-nums ${data.net >= 0 ? 'text-ink' : 'text-accent'}`}>
@@ -196,7 +196,10 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
             </span>
           </span>
           {data.dailyAverage !== undefined && (
-            <span className="text-ink-faint">Daily avg <span className="font-bold text-ink tabular-nums">{formatCurrency(data.dailyAverage)}</span></span>
+            <span className="text-ink-faint">Spent/day <span className="font-bold text-ink tabular-nums">{formatCurrency(data.dailyAverage)}</span></span>
+          )}
+          {data.dailyIncome !== undefined && (
+            <span className="text-ink-faint">Earned/day <span className="font-bold text-ink tabular-nums">{formatCurrency(data.dailyIncome)}</span></span>
           )}
           {data.monthlyAverage !== undefined && (
             <span className="text-ink-faint">Avg/month <span className="font-bold text-ink tabular-nums">{formatCurrency(data.monthlyAverage)}</span></span>

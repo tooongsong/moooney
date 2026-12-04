@@ -31,6 +31,7 @@ export interface OverviewData {
   monthlyTrend?: { month: number; spend: number }[];
   yearlyTrend?: { year: number; spend: number }[];
   dailyAverage?: number;
+  dailyIncome?: number;
   monthlyAverage?: number;
   netWorth?: number;
   /** "YYYY-MM" for the queried month — month period only. Computed once,
@@ -84,6 +85,7 @@ async function getMonthOverview(
     categoryTotals: result.categoryTotals,
     dailyTrend,
     dailyAverage: result.spend / Math.max(1, today),
+    dailyIncome: result.income / Math.max(1, today),
     monthKey: `${anchor.year}-${String(anchor.month).padStart(2, '0')}`,
   };
 }
