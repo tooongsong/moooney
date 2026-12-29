@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, Home, ListFilter, Plus, Repeat, Settings, Wallet } from 'lucide-react';
+import { BarChart3, FileText, Home, ListFilter, Plus, Repeat, Settings, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
   { href: '/accounts',      icon: Wallet,     label: 'Accounts',      match: (p: string) => p.startsWith('/accounts') },
   { href: '/history',       icon: ListFilter, label: 'History',       match: (p: string) => p.startsWith('/history') },
   { href: '/subscriptions', icon: Repeat,     label: 'Subscriptions', match: (p: string) => p.startsWith('/subscriptions') },
+  { href: '/summary',       icon: FileText,   label: 'Summary',       match: (p: string) => p.startsWith('/summary') },
 ];
 
 export function DesktopSidebar() {

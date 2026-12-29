@@ -252,6 +252,17 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
             <ChevronRight className="h-3.5 w-3.5 text-ink-faint" />
           </span>
         </Link>
+        {/* Same row shape; the rule above is the Subscriptions row's bottom. */}
+        <Link
+          href="/summary"
+          className="flex items-center justify-between gap-3 py-3.5 border-b border-line active:bg-sand/40 transition-colors"
+        >
+          <span className="min-w-0 truncate text-sm font-semibold text-ink">Summary</span>
+          <span className="flex items-center gap-1.5 shrink-0 text-sm">
+            <span className="text-xs text-ink-faint">For AI advice</span>
+            <ChevronRight className="h-3.5 w-3.5 text-ink-faint" />
+          </span>
+        </Link>
       </div>
 
       <div className="d-split">
