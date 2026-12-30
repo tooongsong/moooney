@@ -31,12 +31,12 @@ export default async function OverviewPage({
   ]);
 
   return (
-    <div className="lg:max-w-6xl max-lg:max-w-md mx-auto px-6 min-h-screen pb-28 bg-paper">
+    <div className="d-max-xl max-lg:max-w-md mx-auto px-6 min-h-screen pb-28 bg-paper">
       <div className="d-mobile-only">
         <QuickAddIsland />
       </div>
 
-      <section className="pt-2 lg:pt-8">
+      <section className="pt-2 lg:pt-0">
         <OverviewClient data={data} period={period} currentYear={currentYear} currentMonth={currentMonth} trend={trend} detail={detail} recurring={recurring} />
       </section>
 

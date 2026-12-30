@@ -12,10 +12,15 @@ interface Group {
   accounts: AccountBalance[];
 }
 
-/** The last run of 4+ digits in a name, as "•• 1353"; null when there is none. */
-function lastFour(name: string): string | null {
+/** Splits "Chase Prime 1353" into a title and "•• 1353", so the digits sit
+ *  where a card prints them instead of appearing twice. */
+function splitDigits(name: string): { title: string; digits: string | null } {
   const runs = name.match(/\d{4,}/g);
-  return runs ? `•• ${runs[runs.length - 1].slice(-4)}` : null;
+  if (!runs) return { title: name, digits: null };
+  const last = runs[runs.length - 1];
+  const at = name.lastIndexOf(last);
+  const title = (name.slice(0, at) + name.slice(at + last.length)).trim();
+  return { title: title || name, digits: `•• ${last.slice(-4)}` };
 }
 
 /**
@@ -51,7 +56,7 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
               const skin = isCard ? 'bg-accent text-white' : isBank ? 'bg-ink text-paper' : 'bg-card text-ink border border-line';
               const soft = isCard ? 'text-white/70' : isBank ? 'text-paper/60' : 'text-ink-faint';
               const owed = a.isLiability && a.balance < 0;
-              const digits = lastFour(a.name);
+              const { title, digits } = splitDigits(a.name);
               const used = isCard && a.creditLimit ? Math.min(1, Math.max(0, -a.balance) / a.creditLimit) : null;
               return (
                 <button
@@ -68,7 +73,7 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
                       <span className={`block text-[9px] font-bold uppercase tracking-[0.2em] truncate ${soft}`}>
                         {a.institution ?? ''}
                       </span>
-                      <span className="block text-sm font-semibold truncate mt-0.5">{a.name}</span>
+                      <span className="block text-sm font-semibold truncate mt-0.5">{title}</span>
                     </span>
                     <AccountTypeIcon type={a.type} className={`h-4 w-4 shrink-0 ${soft}`} />
                   </span>

@@ -6,6 +6,7 @@ import { CategoryBreakdown } from '@/components/CategoryBreakdown';
 import { BottomNav } from '@/components/BottomNav';
 import { QuickAddIsland } from '@/components/QuickAddIsland';
 import { ResponsiveAmount } from '@/components/ResponsiveAmount';
+import { HomeDesktop } from '@/components/HomeDesktop';
 
 function splitCurrency(amount: number) {
   const abs = Math.abs(amount);
@@ -15,7 +16,7 @@ function splitCurrency(amount: number) {
 }
 
 export default async function HomePage() {
-  const { monthSpend, todaySpend, monthIncome, monthBalance, categoryData, recent } = await getHomeData();
+  const { monthSpend, todaySpend, monthIncome, monthBalance, categoryData, recent, today } = await getHomeData();
 
   const balanceSplit = splitCurrency(monthBalance);
   const monthShort = new Intl.DateTimeFormat('en-US', { month: 'short' })
@@ -29,12 +30,14 @@ export default async function HomePage() {
         <QuickAddIsland />
       </div>
 
-      {/* Two-column on desktop, single column on mobile */}
-      <div className="d-row d-gap-lg">
+      <div className="d-desktop-only">
+        <HomeDesktop today={today} todaySpend={todaySpend} monthSpend={monthSpend} recent={recent} />
+      </div>
 
-        {/* LEFT: hero + breakdown + stats */}
-        <div className="d-col-grow">
-          <section className="pt-2 pb-8 lg:pt-8">
+      {/* Phone */}
+      <div className="d-mobile-only">
+        <div>
+          <section className="pt-2 pb-8 lg:pt-0">
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">
                 Spent this month <span className="text-ink-faint/50">· {monthShort}</span>
@@ -66,7 +69,7 @@ export default async function HomePage() {
               <p className="text-xl font-bold text-ink tabular-nums">+${splitCurrency(monthIncome).dollars}</p>
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-faint mb-1">Balance</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-faint mb-1">Net</p>
               <p className={`text-xl font-bold tabular-nums ${monthBalance >= 0 ? 'text-ink' : 'text-accent'}`}>
                 {monthBalance >= 0 ? '+' : '−'}${balanceSplit.dollars}
               </p>
@@ -74,8 +77,8 @@ export default async function HomePage() {
           </section>
         </div>
 
-        {/* RIGHT: recent transactions */}
-        <section className="pt-8 lg:pt-0 d-col-side d-sticky d-divide-l">
+        {/* Recent transactions */}
+        <section className="pt-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-soft">Recent</h2>
             {recent.length > 0 && (
@@ -95,7 +98,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="flex flex-col">
-              {recent.map((t) => (
+              {recent.slice(0, 5).map((t) => (
                 <TransactionRow key={t.id} transaction={t} />
               ))}
             </div>

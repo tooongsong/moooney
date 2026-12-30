@@ -209,9 +209,12 @@
   /* Sidebar visible + content pushed right */
   .d-sidebar  { display: flex; }
   .d-offset   { padding-left: 14rem; } /* matches sidebar w-56 = 14rem */
+  /* Every page starts at the same height with the same margins. Page code
+     keeps its phone padding; this replaces it above the breakpoint. */
+  .d-offset > * { padding: 3rem 3.5rem 5rem; }
 
   /* Page max-widths */
-  .d-max-xl   { max-width: 64rem; }  /* home, history */
+  .d-max-xl   { max-width: 72rem; }  /* home, history, overview, accounts */
   .d-max-lg   { max-width: 48rem; }  /* accounts */
   .d-max-md   { max-width: 42rem; }  /* settings, others */
 
@@ -224,7 +227,7 @@
   .d-col-nav  { width: 15rem; flex-shrink: 0; }      /* ~240px filter panel */
 
   /* Sticky columns */
-  .d-sticky   { position: sticky; top: 2rem; }
+  .d-sticky   { position: sticky; top: 3rem; } /* = page top padding */
 
   /* Hide bottom nav on desktop */
   .d-mobile-only { display: none; }

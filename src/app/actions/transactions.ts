@@ -387,7 +387,7 @@ export async function getHomeData() {
     db.query.transactions.findMany({
       where: and(eq(transactions.userId, user.id), ne(transactions.type, BALANCE_ADJUSTMENT_TYPE)),
       orderBy: [desc(transactions.date), desc(transactions.createdAt)],
-      limit: 5,
+      limit: 12, // phone shows the first 5, desktop all 12
       columns: LIST_COLUMNS,
     }),
   ]);
@@ -413,6 +413,7 @@ export async function getHomeData() {
     monthBalance: monthResult.net,
     categoryData: monthResult.categoryTotals,
     recent,
+    today, // YYYY-MM-DD in the user's timezone
   };
 }
 

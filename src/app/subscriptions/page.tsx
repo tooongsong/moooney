@@ -67,7 +67,7 @@ export default async function SubscriptionsPage({
       ) : (
         <>
           {/* ── What the standing commitment costs ── */}
-          <section className="pt-3 pb-5 lg:pt-8">
+          <section className="pt-3 pb-5 lg:pt-0">
             {heading('mb-3')}
             <ResponsiveAmount value={view.monthlyTotal} baseSize={68} minSize={28} className="mb-3" split />
             {/* "equivalent", not "spend": a yearly subscription contributes a
@@ -101,8 +101,10 @@ export default async function SubscriptionsPage({
           <SubscriptionDue due={view.due} />
 
           {/* ── What is coming ── */}
+          {/* Phone only: on desktop the list and the calendar beside it
+              already show every upcoming charge, so this was a third copy. */}
           {view.upcoming.length > 0 && (
-            <section className="pb-6">
+            <section className="pb-6 d-mobile-only">
               <p className="text-[9px] font-bold uppercase tracking-widest text-ink-faint mb-1">Upcoming</p>
               {view.upcoming.map((o) => (
                 <div

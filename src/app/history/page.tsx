@@ -52,7 +52,7 @@ export default async function HistoryPage({
         </section>
 
         {/* Transaction list */}
-        <section className="d-col-grow d-divide-l lg:pt-5">
+        <section className="d-col-grow d-divide-l">
           <HistoryList transactions={data} />
         </section>
       </div>
