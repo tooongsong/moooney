@@ -102,7 +102,7 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
                       ring(a.id),
                     )}>
                     <span className="flex items-start justify-between gap-2">
-                      <span className="text-xl font-black uppercase tracking-tight leading-[0.95] break-words">{title}</span>
+                      <span className="text-xl font-bold uppercase tracking-tight leading-[0.95] break-words">{title}</span>
                       {digits && <span className="text-[10px] font-semibold tracking-widest text-ink-faint shrink-0 pt-1">{digits}</span>}
                     </span>
                     <span className="block text-3xl font-bold tabular-nums tracking-tight leading-none mt-6">
@@ -145,7 +145,7 @@ function CreditCards({
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-[10px] font-semibold tracking-widest text-ink-faint h-3">{splitDigits(hero.name).digits ?? ''}</p>
-                <p className="text-5xl font-black uppercase tracking-tighter leading-[0.85] mt-2">
+                <p className="text-5xl font-bold uppercase tracking-tighter leading-[0.85] mt-2">
                   {splitDigits(hero.name).title}
                 </p>
               </div>
@@ -178,7 +178,7 @@ function CreditCards({
             <div key={a.id} {...pick(a.id)}
               className={cn('cursor-pointer bg-card rounded-3xl p-6 flex flex-col gap-5 text-left', ring(a.id))}>
               <div className="flex items-start justify-between gap-3">
-                <p className="text-2xl font-black uppercase tracking-tighter leading-[0.9] min-w-0">
+                <p className="text-2xl font-bold uppercase tracking-tighter leading-[0.9] min-w-0">
                   {splitDigits(a.name).title}
                 </p>
                 {edit(a)}
@@ -199,7 +199,7 @@ function CreditCards({
 
           {clear.length > 0 && (
             <div className="rounded-3xl border border-line p-6 flex flex-col gap-4">
-              <p className="text-3xl font-black uppercase tracking-tighter leading-[0.85]">All<br />paid off</p>
+              <p className="text-3xl font-bold uppercase tracking-tighter leading-[0.85]">All<br />paid off</p>
               <ul>
                 {clear.map((a) => (
                   <li key={a.id} className="flex items-center gap-2 border-t border-line first:border-t-0">
@@ -259,7 +259,7 @@ function DateTile({ next, kind }: { next: NextDue; kind: 'close' | 'due' }) {
   return (
     <div className={cn('flex-1 min-w-0 rounded-2xl px-5 py-3.5',
       kind === 'close' ? 'border-2 border-accent text-accent' : 'bg-accent text-white')}>
-      <p className="text-4xl font-black tabular-nums leading-none">{String(dayOf(next.date)).padStart(2, '0')}</p>
+      <p className="text-4xl font-bold tabular-nums leading-none">{String(dayOf(next.date)).padStart(2, '0')}</p>
       <p className="text-[11px] font-semibold mt-2">
         {monthShort(next.date)} · {kind === 'close' ? 'statement closes' : 'payment due'} {relativeDayLabel(next.daysAway)}
       </p>
@@ -279,7 +279,7 @@ function DateChip({ next, kind }: { next: NextDue; kind: 'close' | 'due' }) {
 function MissingStatementDay() {
   return (
     <div className="flex-1 min-w-0 rounded-2xl border-2 border-dashed border-line px-5 py-3.5 text-ink-faint">
-      <p className="text-4xl font-black leading-none">—</p>
+      <p className="text-4xl font-bold leading-none">—</p>
       <p className="text-[11px] font-semibold mt-2">Statement day not set · use the pencil</p>
     </div>
   );

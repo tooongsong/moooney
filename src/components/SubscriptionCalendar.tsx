@@ -63,7 +63,7 @@ export function SubscriptionCalendar({
   return (
     <section>
       <div className="flex items-center justify-between gap-2 pb-3">
-        <p className="text-2xl font-black tracking-tight leading-none">
+        <p className="text-2xl font-bold tracking-tight leading-none">
           {MONTH_NAMES[data.month - 1]} <span className="text-ink-faint font-bold">{data.year}</span>
         </p>
         <div className="flex items-center gap-1">
