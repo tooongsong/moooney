@@ -413,6 +413,7 @@ export async function getHomeData() {
     monthBalance: monthResult.net,
     categoryData: monthResult.categoryTotals,
     recent,
+    today, // YYYY-MM-DD in the user's timezone
   };
 }
 

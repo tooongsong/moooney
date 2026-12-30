@@ -6,7 +6,7 @@ import { CategoryBreakdown } from '@/components/CategoryBreakdown';
 import { BottomNav } from '@/components/BottomNav';
 import { QuickAddIsland } from '@/components/QuickAddIsland';
 import { ResponsiveAmount } from '@/components/ResponsiveAmount';
-import { formatCurrency } from '@/lib/utils';
+import { HomeDesktop } from '@/components/HomeDesktop';
 
 function splitCurrency(amount: number) {
   const abs = Math.abs(amount);
@@ -16,7 +16,7 @@ function splitCurrency(amount: number) {
 }
 
 export default async function HomePage() {
-  const { monthSpend, todaySpend, monthIncome, monthBalance, categoryData, recent } = await getHomeData();
+  const { monthSpend, todaySpend, monthIncome, monthBalance, categoryData, recent, today } = await getHomeData();
 
   const balanceSplit = splitCurrency(monthBalance);
   const monthShort = new Intl.DateTimeFormat('en-US', { month: 'short' })
@@ -30,27 +30,13 @@ export default async function HomePage() {
         <QuickAddIsland />
       </div>
 
-      {/* Desktop Home is today and the latest entries; the month's totals and
-          categories live on Overview, so they are not repeated here. */}
-      <section className="d-desktop-only pb-8 mb-8 border-b border-line">
-        <div className="flex items-end justify-between gap-8">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">Spent today</p>
-            <ResponsiveAmount value={todaySpend} baseSize={72} minSize={28} split />
-          </div>
-          <Link href="/overview" className="text-right shrink-0 group">
-            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-faint">This month</p>
-            <p className="text-2xl font-bold tabular-nums mt-1">{formatCurrency(monthSpend)}</p>
-            <p className="text-xs text-ink-faint group-hover:text-ink transition-colors mt-1 inline-flex items-center gap-0.5">
-              Overview <ArrowRight className="h-3 w-3" />
-            </p>
-          </Link>
-        </div>
-      </section>
+      <div className="d-desktop-only">
+        <HomeDesktop today={today} todaySpend={todaySpend} monthSpend={monthSpend} recent={recent} />
+      </div>
 
-      <div>
-        {/* Phone: hero + breakdown + stats */}
-        <div className="d-mobile-only">
+      {/* Phone */}
+      <div className="d-mobile-only">
+        <div>
           <section className="pt-2 pb-8 lg:pt-0">
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">
@@ -92,7 +78,7 @@ export default async function HomePage() {
         </div>
 
         {/* Recent transactions */}
-        <section className="pt-8 lg:pt-0">
+        <section className="pt-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-soft">Recent</h2>
             {recent.length > 0 && (
@@ -112,10 +98,8 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="flex flex-col">
-              {recent.map((t, i) => (
-                <div key={t.id} className={i >= 5 ? 'd-desktop-only' : undefined}>
-                  <TransactionRow transaction={t} />
-                </div>
+              {recent.slice(0, 5).map((t) => (
+                <TransactionRow key={t.id} transaction={t} />
               ))}
             </div>
           )}
