@@ -58,7 +58,7 @@ const CATEGORY_GUIDE: Record<string, string> = {
   'Bills': 'other recurring bills that no more specific category in the list covers — loan payments, bank and card fees, memberships.',
 };
 
-export function buildExtractionSystemPrompt(categories: readonly string[] = CATEGORIES): string {
+export function buildExtractionSystemPrompt(categories: readonly string[] = CATEGORIES, accounts: readonly string[] = []): string {
   const today = toDateInputValue();
   const guide = categories
     .filter((c) => CATEGORY_GUIDE[c])
@@ -98,7 +98,8 @@ Rules for each entry:
 ${guide}
 - "type" is "expense" for money spent, "income" for money received (salary, deposit), "refund" for a returned/refunded purchase. Default to "expense" only when the text clearly describes a purchase; otherwise use your best judgment or null.
 - "date": only return a date if one is explicitly present in the text or printed on the receipt/statement (resolving missing years per the rule above). If genuinely no date is mentioned at all, return null — the app will fill in today's date.
-- "paymentMethod": only fill this if a card type, "cash", or similar is explicitly visible. Otherwise null.
+- "paymentMethod": only fill this if the card or account is explicitly visible (a card name, "ending in 1658", "••1658", "cash"). Otherwise null.${accounts.length ? `
+  The owner's accounts are: ${accounts.join(' | ')}. If the visible card is clearly one of these (same name, or the same last four digits), return that name exactly as written in this list. Otherwise return the label as printed, keeping any digits (e.g. "Visa ••1658").` : ''}
 - "items": only for a single receipt's line items. Never populate this for statement-derived entries.
 - "description" should be a short, natural phrase like "Lunch at Din Tai Fung" or "Groceries at Trader Joe's".
 - NEVER invent or guess a value you are not reasonably confident about. If a field is unclear or missing, return null for it rather than making something up.

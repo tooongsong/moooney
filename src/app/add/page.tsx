@@ -21,6 +21,7 @@ import { CATEGORIES, DEFAULT_CATEGORY } from '@/lib/categories';
 import { toDateInputValue } from '@/lib/utils';
 import { imageToBase64 } from '@/lib/image';
 import { CSV_TEMPLATE, csvToDrafts } from '@/lib/csvImport';
+import { matchAccount } from '@/lib/matchAccount';
 
 const EXAMPLES = ['Target $43.28 home supplies', 'Lunch at Din Tai Fung $36.50', 'Costco $68.20 groceries'];
 const PENDING_DRAFTS_KEY = 'moooney_pending_drafts';
@@ -124,9 +125,15 @@ export default function AddPage() {
   // Every path into the review list goes through here, so none can skip the
   // duplicate check. The check is advisory: if it fails, review without it.
   async function review(found: TransactionDraft[]) {
-    let marked = found;
+    // Statements print a card their own way ("Visa ••1658"); map it to the
+    // user's account, or leave it blank and flagged so "Paid with" fills it.
+    const mapped = found.map((d) => {
+      const account = matchAccount(d.paymentMethod, paymentMethods);
+      return { ...d, paymentMethod: account, needsReview: d.needsReview || (!!d.paymentMethod && !account) };
+    });
+    let marked = mapped;
     try {
-      marked = await markDuplicates(found);
+      marked = await markDuplicates(mapped);
     } catch {
       toast.error('Could not check for duplicates');
     }

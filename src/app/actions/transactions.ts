@@ -16,7 +16,7 @@ async function getUser() {
 }
 import { openai, modelName, ExtractionSchema, buildExtractionSystemPrompt } from '@/lib/openai';
 import { DEFAULT_CATEGORY, BALANCE_ADJUSTMENT_TYPE, type TransactionType } from '@/lib/categories';
-import { getAllCategories } from '@/app/actions/manage';
+import { getAllCategories, getPaymentMethodNames } from '@/app/actions/manage';
 import { toDateInputValue } from '@/lib/utils';
 import { nowPartsIn, todayIn, monthRange, yearRange, safeTimeZone, toCalendarDate } from '@/lib/dates';
 import { aggregateTransactions } from '@/lib/spendingAggregate';
@@ -85,11 +85,11 @@ export async function extractDraft(input: {
     console.log('[extractDraft] model:', modelName);
 
     // The user's own list: built-ins they haven't hidden plus their custom categories.
-    const categories = await getAllCategories();
+    const [categories, accounts] = await Promise.all([getAllCategories(), getPaymentMethodNames()]);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const messages: any[] = [
-      { role: 'system', content: buildExtractionSystemPrompt(categories) },
+      { role: 'system', content: buildExtractionSystemPrompt(categories, accounts) },
       {
         role: 'user',
         content: [
