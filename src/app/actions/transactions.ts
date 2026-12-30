@@ -20,6 +20,8 @@ import { getAllCategories } from '@/app/actions/manage';
 import { toDateInputValue } from '@/lib/utils';
 import { nowPartsIn, todayIn, monthRange, yearRange, safeTimeZone, toCalendarDate } from '@/lib/dates';
 import { aggregateTransactions } from '@/lib/spendingAggregate';
+import { findDuplicate } from '@/lib/csvImport';
+import { addDays } from '@/lib/dates';
 
 /** Resolve a single account name → id for the current user. */
 async function resolveMethodId(userId: string, name: string | null | undefined): Promise<string | null> {
@@ -54,6 +56,8 @@ export interface TransactionDraft {
   needsReview: boolean;
   rawInput: string | null;
   receiptImage: string | null;
+  /** "Dec 20 · Trader Joe's $98.03" when the ledger already has a likely match. */
+  duplicateOf?: string | null;
 }
 
 export async function extractDraft(input: {
@@ -173,6 +177,31 @@ export async function extractDraft(input: {
       : raw || 'Unknown error';
     return { success: false, error: safe };
   }
+}
+
+/**
+ * Flags drafts the ledger probably already has (same type, same cents, within
+ * three days). One query over the drafts' date span, four narrow columns.
+ */
+export async function markDuplicates<T extends { date: string; amount: number | null; type: string }>(
+  drafts: T[],
+): Promise<(T & { duplicateOf: string | null })[]> {
+  const user = await getUser();
+  const dates = drafts.map((d) => d.date).filter(Boolean).sort();
+  if (dates.length === 0) return drafts.map((d) => ({ ...d, duplicateOf: null }));
+  const rows = await db.query.transactions.findMany({
+    where: and(
+      eq(transactions.userId, user.id),
+      gte(transactions.date, addDays(dates[0], -3)),
+      lte(transactions.date, addDays(dates[dates.length - 1], 3)),
+    ),
+    columns: { date: true, amount: true, type: true, merchant: true },
+  });
+  const ledger = rows.map((r) => ({ ...r, amount: Number(r.amount) || 0 }));
+  return drafts.map((d) => {
+    const hit = findDuplicate(d, ledger);
+    return { ...d, duplicateOf: hit ? `${hit.date} · ${hit.merchant} $${hit.amount.toFixed(2)}` : null };
+  });
 }
 
 export interface SaveTransactionInput {

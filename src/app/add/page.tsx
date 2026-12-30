@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRightLeft, ArrowUp, Camera, Loader2, PenLine, X } from 'lucide-react';
+import { ArrowRightLeft, ArrowUp, Camera, FileSpreadsheet, Loader2, PenLine, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   extractDraft,
+  markDuplicates,
   saveTransaction,
   saveTransactions,
   type TransactionDraft,
@@ -19,6 +20,7 @@ import { getAllCategories, getPaymentMethodNames } from '@/app/actions/manage';
 import { CATEGORIES, DEFAULT_CATEGORY } from '@/lib/categories';
 import { toDateInputValue } from '@/lib/utils';
 import { imageToBase64 } from '@/lib/image';
+import { CSV_TEMPLATE, csvToDrafts } from '@/lib/csvImport';
 
 const EXAMPLES = ['Target $43.28 home supplies', 'Lunch at Din Tai Fung $36.50', 'Costco $68.20 groceries'];
 const PENDING_DRAFTS_KEY = 'moooney_pending_drafts';
@@ -75,6 +77,7 @@ function emptyFormValues(): ConfirmFormValues {
 export default function AddPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   const [text, setText] = useState('');
   const [isExtracting, setIsExtracting] = useState(false);
@@ -113,12 +116,44 @@ export default function AddPage() {
     setIsExtracting(true);
     setLoadingLabel(label);
     const result = await extractDraft(input);
+    if (result.success) await review(result.drafts);
+    else toast.error(result.error);
     setIsExtracting(false);
-    if (result.success) {
-      setDrafts(result.drafts);
-    } else {
-      toast.error(result.error);
+  }
+
+  // Every path into the review list goes through here, so none can skip the
+  // duplicate check. The check is advisory: if it fails, review without it.
+  async function review(found: TransactionDraft[]) {
+    let marked = found;
+    try {
+      marked = await markDuplicates(found);
+    } catch {
+      toast.error('Could not check for duplicates');
     }
+    const dupes = marked.filter((d) => d.duplicateOf);
+    if (marked.length === 1 && dupes.length === 1) toast.warning(`Possibly already recorded: ${dupes[0].duplicateOf}`);
+    else if (dupes.length > 0) toast.warning(`${dupes.length} possibly already recorded — left unchecked`);
+    setDrafts(marked);
+  }
+
+  async function handleCsvChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const { drafts: parsed, error } = csvToDrafts(await file.text(), categories, paymentMethods, DEFAULT_CATEGORY);
+    if (error) return toast.error(error);
+    if (parsed.length === 0) return toast.error('No rows found in the CSV');
+    setIsExtracting(true);
+    setLoadingLabel('Checking for duplicates…');
+    await review(parsed.map((d) => ({ ...d, items: null, rawInput: null, receiptImage: null })));
+    setIsExtracting(false);
+  }
+
+  function downloadTemplate() {
+    const url = URL.createObjectURL(new Blob([CSV_TEMPLATE], { type: 'text/csv' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'moooney-template.csv' });
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async function submitText() {
@@ -145,8 +180,8 @@ export default function AddPage() {
         lastError = 'Photo failed to load. Try again.';
       }
     }
+    if (found.length > 0) await review(found);
     setIsExtracting(false);
-    if (found.length > 0) setDrafts(found);
     if (lastError) toast.error(lastError);
   }
 
@@ -288,9 +323,30 @@ export default function AddPage() {
               <ArrowRightLeft className="h-4 w-4" />
               <span className="text-[10px] font-semibold uppercase tracking-widest">Transfer</span>
             </button>
+            <button
+              onClick={() => csvInputRef.current?.click()}
+              className="flex-1 h-16 bg-sand flex flex-col items-center justify-center gap-1.5 text-ink-soft active:opacity-70 transition-opacity"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              <span className="text-[10px] font-semibold uppercase tracking-widest">CSV</span>
+            </button>
           </div>
 
           <p className="text-center text-xs text-ink-faint mt-4">Also works with a photo of a statement — it&apos;ll find every transaction</p>
+          <p className="text-center text-xs text-ink-faint mt-1">
+            Or import a CSV —{' '}
+            <button type="button" onClick={downloadTemplate} className="underline underline-offset-2 hover:text-ink">
+              get the template
+            </button>
+          </p>
+
+          <input
+            ref={csvInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleCsvChange}
+            className="hidden"
+          />
 
           <input
             ref={fileInputRef}
