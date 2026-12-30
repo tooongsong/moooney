@@ -20,8 +20,10 @@ const LABEL = 'flex-1 min-w-0 text-[10px] font-semibold uppercase tracking-wides
 
 export function CardRewardsEditor({
   accountId, initial, initialDueDay, categories,
-}: { accountId: string; initial: CardRewards | null; initialDueDay: number | null; categories: string[] }) {
+  initialStatementDay,
+}: { accountId: string; initial: CardRewards | null; initialDueDay: number | null; categories: string[]; initialStatementDay: number | null }) {
   const [dueDay, setDueDay] = useState(initialDueDay ? String(initialDueDay) : '');
+  const [statementDay, setStatementDay] = useState(initialStatementDay ? String(initialStatementDay) : '');
   const [base, setBase] = useState(initial ? String(initial.base) : '');
   const [rows, setRows] = useState<Row[]>(
     () => Object.entries(initial?.categories ?? {}).map(([category, rate]) => ({ category, rate: String(rate) })),
@@ -36,6 +38,7 @@ export function CardRewardsEditor({
       base: base === '' ? 0 : Number(base),
       categories: Object.fromEntries(rows.filter((r) => r.rate !== '').map((r) => [r.category, Number(r.rate)])),
       dueDay: dueDay === '' ? null : Number(dueDay),
+      statementDay: statementDay === '' ? null : Number(statementDay),
     });
     setSaving(false);
     if (result.success) toast.success('Saved');
@@ -44,6 +47,15 @@ export function CardRewardsEditor({
 
   return (
     <div className="space-y-3">
+      <div className={ROW}>
+        <label htmlFor="card-statement-day" className={LABEL}>Statement closes · day</label>
+        <div className={BOX}>
+          <Input id="card-statement-day" inputMode="numeric" value={statementDay} placeholder="—"
+            onChange={(e) => setStatementDay(e.target.value.replace(/[^0-9]/g, '').slice(0, 2))}
+            className={FIELD} />
+        </div>
+      </div>
+
       <div className={ROW}>
         <label htmlFor="card-due-day" className={LABEL}>Payment due day</label>
         <div className={BOX}>

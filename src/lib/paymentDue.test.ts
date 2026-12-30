@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isDueDay, isDueSoon, nextDue } from './paymentDue.ts';
+import { isCloseSoon, isDueDay, isDueSoon, nextDue, payDownBy } from './paymentDue.ts';
 
 test('before the due day: due this month', () => {
   assert.deepEqual(nextDue(25, '2026-11-19'), { date: '2026-11-25', daysAway: 6 });
@@ -41,4 +41,21 @@ test('due soon needs both a near date and a balance owed', () => {
   assert.equal(isDueSoon({ date: '2026-11-27', daysAway: 8 }, -100), false);
   assert.equal(isDueSoon({ date: '2026-11-25', daysAway: 6 }, 0), false);
   assert.equal(isDueSoon(null, -100), false);
+});
+
+test('payDownBy: what to pay to report 10% of the limit', () => {
+  assert.equal(payDownBy(-3124.52, 4000), 2724.52);
+  assert.equal(payDownBy(-300, 4000), 0);
+  assert.equal(payDownBy(0, 4000), 0);
+  assert.equal(payDownBy(-500, null), 0);
+  assert.equal(payDownBy(-500.01, 5000), 0.01);
+});
+
+test('isCloseSoon: near the closing day and above the target', () => {
+  const near = { date: '2026-12-31', daysAway: 1 };
+  const far = { date: '2027-01-20', daysAway: 21 };
+  assert.equal(isCloseSoon(near, -3124.52, 4000), true);
+  assert.equal(isCloseSoon(far, -3124.52, 4000), false);
+  assert.equal(isCloseSoon(near, -100, 4000), false);
+  assert.equal(isCloseSoon(null, -3124.52, 4000), false);
 });
