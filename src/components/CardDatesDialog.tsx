@@ -42,7 +42,7 @@ export function CardDatesDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="border-0 p-7 gap-0 bg-paper-card rounded-3xl max-w-sm">
-        <DialogTitle className="text-3xl font-bold uppercase tracking-tight leading-none mb-4">{card.name}</DialogTitle>
+        <DialogTitle className="text-base font-bold tracking-tight mb-2">{card.name}</DialogTitle>
 
         <div className={ROW}>
           <label htmlFor="cd-limit" className={LABEL}>Credit limit</label>
