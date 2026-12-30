@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { AccountLedger } from '@/components/AccountLedger';
 import { formatCurrency } from '@/lib/utils';
 import type { AccountLedger as Ledger, AccountDetail } from '@/app/actions/accounts';
@@ -28,6 +29,12 @@ export function AccountsPanel({
         <div className="min-w-0">
           <p className={`text-[9px] font-bold uppercase tracking-[0.2em] truncate ${selected ? 'text-accent' : 'text-ink-faint'}`}>
             {selected ? detail!.name : `All accounts · ${flow.label}`}
+            {/* The cards only select; balance edits and card settings live on the account's own page. */}
+            {selected && (
+              <Link href={`/accounts/${detail!.id}`} className="ml-3 text-ink-faint hover:text-ink transition-colors">
+                Open →
+              </Link>
+            )}
           </p>
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-faint mt-3">In this month</p>
           <p className="text-2xl font-bold tabular-nums mt-1">

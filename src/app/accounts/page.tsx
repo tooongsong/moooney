@@ -5,7 +5,7 @@ import { AccountTypeIcon } from '@/components/AccountTypeIcon';
 import { BottomNav } from '@/components/BottomNav';
 import { QuickAddIsland } from '@/components/QuickAddIsland';
 import { getAccountBalances, getAccountDetail, getAccountLedger, getMonthFlowAcrossAccounts } from '@/app/actions/accounts';
-import { AccountCirclesClient } from '@/components/AccountCirclesClient';
+import { AccountCards } from '@/components/AccountCards';
 import { AccountsPanel } from '@/components/AccountsPanel';
 import { ACCOUNT_GROUPS, computeNetWorth } from '@/lib/accountTypes';
 import { formatCurrency } from '@/lib/utils';
@@ -38,7 +38,7 @@ export default async function AccountsPage({
   })).filter((g) => g.accounts.length > 0);
 
   return (
-    <div className="d-max-xl max-lg:max-w-md mx-auto px-6 min-h-screen bg-paper pb-28">
+    <div className="lg:max-w-6xl max-lg:max-w-md mx-auto px-6 min-h-screen bg-paper pb-28">
 
       <div className="d-mobile-only">
         <QuickAddIsland />
@@ -59,7 +59,7 @@ export default async function AccountsPage({
         </div>
       ) : (
         <div className="d-split lg:pt-8">
-          <div className="d-split-main">
+          <div className="d-split-main d-wide">
           {/* ── Net Worth hero ── */}
           <section className="pt-3 lg:pt-0 pb-5">
             {/* Page identity — small, not a headline */}
@@ -114,14 +114,14 @@ export default async function AccountsPage({
             </div>
           )}
 
-          {/* ── Accounts as circles — desktop only, so the phone keeps the
-                 grouped list it has always had and nothing below changes ── */}
-          <div className="d-desktop-only mb-10">
-            <AccountCirclesClient accounts={accounts} selected={selectedId} />
+          {/* ── Accounts as bank cards — desktop only; the phone keeps its
+                 grouped list below ── */}
+          <div className="d-desktop-only mb-6">
+            <AccountCards groups={groups} selected={selectedId} />
           </div>
 
           {/* ── Account groups — no horizontal dividers ── */}
-          <div className="space-y-6">
+          <div className="space-y-6 d-mobile-only">
             {groups.map((group) => (
               <section key={group.label}>
                 {/* Group label + subtotal */}
@@ -185,7 +185,7 @@ export default async function AccountsPage({
           </div>
           </div>
 
-          <div className="d-split-panel d-panel-rule d-desktop-only">
+          <div className="d-split-panel d-panel-rule d-desktop-only d-sticky">
             <AccountsPanel ledger={ledger} detail={detail} flow={flow} />
           </div>
         </div>

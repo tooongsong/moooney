@@ -35,14 +35,14 @@ export function TrendPanel({
 
       <TrendBars items={items} height={176} />
 
-      <div className="border-t border-line mt-6 pt-4 flex gap-10">
+      <div className="border-t border-line mt-6 pt-4 flex flex-wrap gap-x-8 gap-y-3">
         <div>
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-faint">Monthly average</p>
-          <p className="text-2xl font-bold tabular-nums mt-1">{formatCurrency(average)}</p>
+          <p className="text-xl font-bold tabular-nums mt-1">{formatCurrency(average)}</p>
         </div>
         <div>
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-faint">Peak</p>
-          <p className="text-2xl font-bold tabular-nums mt-1">{formatCurrency(peak)}</p>
+          <p className="text-xl font-bold tabular-nums mt-1">{formatCurrency(peak)}</p>
         </div>
       </div>
     </section>
