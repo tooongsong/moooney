@@ -26,13 +26,15 @@ interface Row {
   description: string;
   paymentMethod: string; // '' = none
   needsReview: boolean;
+  duplicateOf: string | null;
 }
 
 function draftToRow(draft: TransactionDraft, paymentMethods: string[]): Row {
   // The model reads whatever the statement prints ("Visa ••1234"); only keep it if it is one of the user's own.
   const known = paymentMethods.find((n) => n.toLowerCase() === draft.paymentMethod?.trim().toLowerCase());
   return {
-    included: true,
+    // A likely duplicate starts unchecked: saving it twice is the worse mistake.
+    included: !draft.duplicateOf,
     amount: draft.amount != null ? String(draft.amount) : '',
     merchant: draft.merchant || '',
     category: draft.category,
@@ -41,6 +43,7 @@ function draftToRow(draft: TransactionDraft, paymentMethods: string[]): Row {
     description: draft.description,
     paymentMethod: known ?? '',
     needsReview: draft.needsReview,
+    duplicateOf: draft.duplicateOf ?? null,
   };
 }
 
@@ -82,7 +85,7 @@ export function BatchConfirmList({ drafts, categories, paymentMethods = [], onSa
   async function handleSave() {
     const validRows = rows
       .map((r, i) => ({ row: r, draft: drafts[i] }))
-      .filter(({ row }) => row.included && parseFloat(row.amount) > 0 && row.merchant.trim());
+      .filter(({ row }) => row.included && parseFloat(row.amount) > 0 && row.merchant.trim() && row.date);
 
     if (validRows.length === 0) return;
 
@@ -169,6 +172,9 @@ export function BatchConfirmList({ drafts, categories, paymentMethods = [], onSa
                       )}
                       {row.needsReview && <span className="shrink-0 text-accent font-medium">· Review</span>}
                     </p>
+                    {row.duplicateOf && (
+                      <p className="text-xs text-accent truncate">Possible duplicate of {row.duplicateOf}</p>
+                    )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-2">
                     <span className="text-sm font-medium text-ink tabular-nums">
