@@ -1,4 +1,5 @@
 import type { TransactionType } from './categories.ts';
+import { matchAccount } from './matchAccount.ts';
 
 /** Rows past this are dropped: a review list longer than this is not reviewed. */
 export const CSV_MAX_ROWS = 500;
@@ -243,7 +244,7 @@ export function csvToDrafts(
     const category = findIn(categories, categoryCell)
       ?? findIn(categories, BANK_CATEGORIES[categoryCell.toLowerCase()] ?? '');
     const accountCell = cell(row, 'account');
-    const account = accountCell ? findIn(accounts, accountCell) : undefined;
+    const account = matchAccount(accountCell, accounts);
     const merchant = cell(row, 'merchant');
     const amount = signed === null || signed === 0 ? null : Math.abs(signed);
     return {

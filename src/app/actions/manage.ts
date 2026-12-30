@@ -154,6 +154,7 @@ export async function getPaymentMethodNames(): Promise<string[]> {
   const rows = await db.query.paymentMethods.findMany({
     where: and(eq(paymentMethods.userId, user.id), isNull(paymentMethods.archivedAt)),
     orderBy: [asc(paymentMethods.name)],
+    columns: { name: true },
   });
   return rows.map((r) => r.name);
 }

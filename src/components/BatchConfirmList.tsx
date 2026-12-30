@@ -15,6 +15,7 @@ import type { TransactionType } from '@/lib/categories';
 import { cn, formatCurrency, formatDate } from '@/lib/utils';
 import type { TransactionDraft } from '@/app/actions/transactions';
 import type { SaveTransactionInput } from '@/app/actions/transactions';
+import { matchAccount } from '@/lib/matchAccount';
 
 interface Row {
   included: boolean;
@@ -32,7 +33,7 @@ interface Row {
 
 function draftToRow(draft: TransactionDraft, paymentMethods: string[]): Row {
   // The model reads whatever the statement prints ("Visa ••1234"); only keep it if it is one of the user's own.
-  const known = paymentMethods.find((n) => n.toLowerCase() === draft.paymentMethod?.trim().toLowerCase());
+  const known = matchAccount(draft.paymentMethod, paymentMethods);
   return {
     // A likely duplicate starts unchecked: saving it twice is the worse mistake.
     included: !draft.duplicateOf && !draft.skipReason,
