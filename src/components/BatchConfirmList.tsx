@@ -27,6 +27,7 @@ interface Row {
   paymentMethod: string; // '' = none
   needsReview: boolean;
   duplicateOf: string | null;
+  skipReason: string | null;
 }
 
 function draftToRow(draft: TransactionDraft, paymentMethods: string[]): Row {
@@ -34,7 +35,7 @@ function draftToRow(draft: TransactionDraft, paymentMethods: string[]): Row {
   const known = paymentMethods.find((n) => n.toLowerCase() === draft.paymentMethod?.trim().toLowerCase());
   return {
     // A likely duplicate starts unchecked: saving it twice is the worse mistake.
-    included: !draft.duplicateOf,
+    included: !draft.duplicateOf && !draft.skipReason,
     amount: draft.amount != null ? String(draft.amount) : '',
     merchant: draft.merchant || '',
     category: draft.category,
@@ -44,6 +45,7 @@ function draftToRow(draft: TransactionDraft, paymentMethods: string[]): Row {
     paymentMethod: known ?? '',
     needsReview: draft.needsReview,
     duplicateOf: draft.duplicateOf ?? null,
+    skipReason: draft.skipReason ?? null,
   };
 }
 
@@ -174,6 +176,9 @@ export function BatchConfirmList({ drafts, categories, paymentMethods = [], onSa
                     </p>
                     {row.duplicateOf && (
                       <p className="text-xs text-accent truncate">Possible duplicate of {row.duplicateOf}</p>
+                    )}
+                    {!row.duplicateOf && row.skipReason && (
+                      <p className="text-xs text-ink-faint truncate">{row.skipReason}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-2">

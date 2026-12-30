@@ -58,6 +58,8 @@ export interface TransactionDraft {
   receiptImage: string | null;
   /** "Dec 20 · Trader Joe's $98.03" when the ledger already has a likely match. */
   duplicateOf?: string | null;
+  /** Why the row should start unchecked even when it isn't a duplicate (a card payment). */
+  skipReason?: string | null;
 }
 
 export async function extractDraft(input: {
