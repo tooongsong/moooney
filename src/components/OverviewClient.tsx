@@ -9,6 +9,7 @@ import { animate, AnimatePresence, motion } from 'motion/react';
 import { ResponsiveAmount } from '@/components/ResponsiveAmount';
 import { TrendBars, type TrendBarItem } from '@/components/TrendBars';
 import { CategoryBlocks } from '@/components/CategoryBlocks';
+import { PackedBubbles } from '@/components/PackedBubbles';
 import { PeriodNavigator } from '@/components/PeriodNavigator';
 import { MonthPicker } from '@/components/MonthPicker';
 import { YearPicker } from '@/components/YearPicker';
@@ -150,6 +151,15 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
       ? new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(new Date(viewYear, viewMonth - 1, 1)).toUpperCase()
       : String(viewYear);
 
+  const stats: { label: string; value: string; accent?: boolean }[] = [
+    { label: 'Income', value: formatCurrency(data.income) },
+    { label: 'Net', value: `${data.net >= 0 ? '+' : '−'}${formatCurrency(Math.abs(data.net))}`, accent: data.net < 0 },
+    ...(data.dailyAverage !== undefined ? [{ label: 'Spent/day', value: formatCurrency(data.dailyAverage) }] : []),
+    ...(data.dailyIncome !== undefined ? [{ label: 'Earned/day', value: formatCurrency(data.dailyIncome) }] : []),
+    ...(data.monthlyAverage !== undefined ? [{ label: 'Avg/month', value: formatCurrency(data.monthlyAverage) }] : []),
+    ...(data.netWorth !== undefined ? [{ label: 'Net worth', value: formatCurrency(data.netWorth) }] : []),
+  ];
+
   const contentKey = period === 'month' ? `month-${data.monthKey}` : period === 'year' ? `year-${data.label}` : 'all';
 
   return (
@@ -183,7 +193,7 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
         </div>
       )}
 
-      <section className="pb-6">
+      <section className="pb-6 d-mobile-only">
         <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">
           {data.label} SPENDING
         </p>
@@ -265,8 +275,8 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
         </Link>
       </div>
 
-      <div className="d-split">
-        <div className="d-split-main">
+      <div className="d-mobile-only">
+        <div>
           <AnimatePresence mode="wait">
             <motion.div
               key={contentKey}
@@ -277,11 +287,11 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
             >
               {/* The phone's own trend strip. On desktop the panel carries a
                   longer one, so this would be the same data twice. */}
-              <section className="pb-8 border-b border-line lg:hidden">
+              <section className="pb-8 border-b border-line">
                 <TrendBars items={trendItems} labelEvery={labelEvery} />
               </section>
 
-              <section className="pt-6 lg:pt-0">
+              <section className="pt-6">
                 <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-5">Top Categories</h2>
                 <CategoryBlocks
                   data={data.categoryTotals}
@@ -299,9 +309,61 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
             </motion.div>
           </AnimatePresence>
         </div>
+      </div>
 
-        <div className="d-split-panel d-panel-rule d-desktop-only">
-          {detail ? <CategoryDetailPanel detail={detail} /> : <TrendPanel {...trend} />}
+      {/* Desktop: bento cards. Two rows of equal-height cards, so neither
+          side runs long while the other stops short. */}
+      <div className="d-desktop-only">
+        <div className="grid grid-cols-3 gap-4">
+          <section className="col-span-2 rounded-3xl bg-card border border-line p-7 flex items-end justify-between gap-8">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">{data.label} spending</p>
+              <AnimatedAmount value={data.spend} />
+            </div>
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-4 border-l border-line pl-8 shrink-0">
+              {stats.map((s) => (
+                <div key={s.label}>
+                  <dt className="text-[9px] font-bold uppercase tracking-[0.2em] text-ink-faint">{s.label}</dt>
+                  <dd className={`text-xl font-bold tabular-nums mt-1 ${s.accent ? 'text-accent' : 'text-ink'}`}>{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          {/* A rate, not this period's spending, so it reads the same in any month. */}
+          <Link href="/subscriptions" className="rounded-3xl bg-ink text-paper p-7 flex flex-col justify-between hover:opacity-90 transition-opacity">
+            <span className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.2em] text-paper/60">
+              Subscriptions <ChevronRight className="h-4 w-4" />
+            </span>
+            {recurring.activeCount > 0 ? (
+              <span>
+                <span className="text-4xl font-bold tabular-nums tracking-tight">{formatCurrency(recurring.monthly)}</span>
+                <span className="text-sm text-paper/60"> /mo</span>
+                <span className="block text-xs text-paper/60 mt-1">{recurring.activeCount} active</span>
+              </span>
+            ) : (
+              <span className="text-sm text-paper/70">Track what renews</span>
+            )}
+          </Link>
+
+          <section className="col-span-2 rounded-3xl bg-card border border-line p-7">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-soft">Top categories</h2>
+              {data.categoryTotals.length > 0 && (
+                <Link href={viewAllHref} className="text-xs text-ink-faint hover:text-ink transition-colors">View all →</Link>
+              )}
+            </div>
+            <PackedBubbles
+              data={data.categoryTotals}
+              height={320}
+              selected={detail?.category ?? null}
+              onSelect={selectCategory}
+            />
+          </section>
+
+          <section className="rounded-3xl bg-card border border-line p-7 min-w-0">
+            {detail ? <CategoryDetailPanel detail={detail} /> : <TrendPanel {...trend} />}
+          </section>
         </div>
       </div>
 

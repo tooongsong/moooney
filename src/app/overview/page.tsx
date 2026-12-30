@@ -31,7 +31,7 @@ export default async function OverviewPage({
   ]);
 
   return (
-    <div className="d-max-xl max-lg:max-w-md mx-auto px-6 min-h-screen pb-28 bg-paper">
+    <div className="lg:max-w-6xl max-lg:max-w-md mx-auto px-6 min-h-screen pb-28 bg-paper">
       <div className="d-mobile-only">
         <QuickAddIsland />
       </div>
