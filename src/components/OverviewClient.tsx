@@ -315,9 +315,10 @@ export function OverviewClient({ data, period, currentYear, currentMonth, trend,
           side runs long while the other stops short. */}
       <div className="d-desktop-only">
         <div className="grid grid-cols-3 gap-4">
-          <section className="col-span-2 rounded-3xl bg-card border border-line p-7 flex items-end justify-between gap-8">
+          <section className="col-span-2 rounded-3xl bg-card border border-line p-7 flex items-center justify-between gap-8">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">{data.label} spending</p>
+              {/* The navigator above already names the month or year. */}
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">{period === 'all' ? `${data.label} spending` : 'Spending'}</p>
               <AnimatedAmount value={data.spend} />
             </div>
             <dl className="grid grid-cols-2 gap-x-8 gap-y-4 border-l border-line pl-8 shrink-0">

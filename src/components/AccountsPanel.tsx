@@ -28,7 +28,7 @@ export function AccountsPanel({
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0">
           <p className={`text-[9px] font-bold uppercase tracking-[0.2em] truncate ${selected ? 'text-accent' : 'text-ink-faint'}`}>
-            {selected ? detail!.name : `All accounts · ${flow.label}`}
+            {selected ? detail!.name : 'All accounts'}
             {/* The cards only select; balance edits and card settings live on the account's own page. */}
             {selected && (
               <Link href={`/accounts/${detail!.id}`} className="ml-3 text-ink-faint hover:text-ink transition-colors">

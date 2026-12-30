@@ -9,7 +9,7 @@ export default async function SummaryPage() {
 
   return (
     <div className="d-max-xl max-lg:max-w-md mx-auto px-6 min-h-screen bg-paper pb-28">
-      <div className="pt-2 lg:pt-8 mb-6">
+      <div className="pt-2 lg:pt-0 mb-6">
         {/* Phone only: reached from the Overview row, no tab of its own. */}
         <div className="flex items-center gap-2 mb-4">
           <Link href="/overview" className="d-mobile-only text-ink-faint hover:text-ink transition-colors -ml-1">

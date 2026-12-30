@@ -34,7 +34,7 @@ export default async function HomePage() {
 
         {/* LEFT: hero + breakdown + stats */}
         <div className="d-col-grow">
-          <section className="pt-2 pb-8 lg:pt-8">
+          <section className="pt-2 pb-8 lg:pt-0">
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-3">
                 Spent this month <span className="text-ink-faint/50">· {monthShort}</span>
@@ -66,7 +66,7 @@ export default async function HomePage() {
               <p className="text-xl font-bold text-ink tabular-nums">+${splitCurrency(monthIncome).dollars}</p>
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-faint mb-1">Balance</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-faint mb-1">Net</p>
               <p className={`text-xl font-bold tabular-nums ${monthBalance >= 0 ? 'text-ink' : 'text-accent'}`}>
                 {monthBalance >= 0 ? '+' : '−'}${balanceSplit.dollars}
               </p>
