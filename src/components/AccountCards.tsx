@@ -158,7 +158,7 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
                           {soon
                             ? `Pay ${formatCurrency(payDownBy(a.balance, a.creditLimit))} first`
                             : payDownBy(a.balance, a.creditLimit) > 0
-                              ? 'Reminder a week before it closes'
+                              ? 'Reminder 5 days before it closes'
                               : `Under ${pct(REPORT_TARGET)} · all good`}
                         </p>
                       ) : <span />}
