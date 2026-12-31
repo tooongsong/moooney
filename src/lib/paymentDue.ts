@@ -36,8 +36,8 @@ export function isDueSoon(next: NextDue | null, balance: number): boolean {
 /** The share of the limit worth getting a statement under before it closes. */
 export const REPORT_TARGET = 0.1;
 
-/** A statement closing this near is worth acting on. */
-export const CLOSE_SOON_DAYS = 5;
+/** A statement closing this near is worth acting on: a week leaves time for a transfer to clear. */
+export const CLOSE_SOON_DAYS = 7;
 
 /** How much to pay before the statement closes so the reported balance is at
  *  most REPORT_TARGET of the limit. 0 when it already is, or with no limit. */
