@@ -32,3 +32,23 @@ export function nextDue(dueDay: number, today: CalendarDate): NextDue {
 export function isDueSoon(next: NextDue | null, balance: number): boolean {
   return next !== null && balance < 0 && next.daysAway <= DUE_SOON_DAYS;
 }
+
+/** The share of the limit worth getting a statement under before it closes. */
+export const REPORT_TARGET = 0.1;
+
+/** A statement closing this near is worth acting on. */
+export const CLOSE_SOON_DAYS = 5;
+
+/** How much to pay before the statement closes so the reported balance is at
+ *  most REPORT_TARGET of the limit. 0 when it already is, or with no limit. */
+export function payDownBy(balance: number, creditLimit: number | null): number {
+  if (!creditLimit || creditLimit <= 0) return 0;
+  const owedCents = Math.round(Math.max(0, -balance) * 100);
+  const targetCents = Math.floor(creditLimit * REPORT_TARGET * 100);
+  return Math.max(0, owedCents - targetCents) / 100;
+}
+
+/** True when the statement closes soon and paying first would lower what gets reported. */
+export function isCloseSoon(next: NextDue | null, balance: number, creditLimit: number | null): boolean {
+  return next !== null && next.daysAway <= CLOSE_SOON_DAYS && payDownBy(balance, creditLimit) > 0;
+}

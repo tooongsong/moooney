@@ -1,18 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SubscriptionMark } from '@/components/SubscriptionMark';
-import { daysInMonth, makeCalendarDate, weekdayOf } from '@/lib/dates';
+import { addDays, dayOf, daysInMonth, makeCalendarDate, weekdayOf } from '@/lib/dates';
 import { cn, formatCurrency, formatDate } from '@/lib/utils';
 import type { MonthOccurrences } from '@/app/actions/subscriptions';
 
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+// Weeks start on Monday so the weekend sits together at the end of a row.
+const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
+
+// A week's total, to the dollar: the column is narrow and it is a glance figure.
+const wholeDollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
 const STATE_LABEL = { upcoming: 'Upcoming', confirmed: 'Confirmed', unconfirmed: 'Unconfirmed' } as const;
 
@@ -41,17 +45,26 @@ export function SubscriptionCalendar({
       ? `/subscriptions?view=calendar&month=${monthKey}`
       : `/subscriptions?month=${monthKey}`;
 
-  const lead = weekdayOf(makeCalendarDate(data.year, data.month, 1));
+  const first = makeCalendarDate(data.year, data.month, 1);
+  const lead = (weekdayOf(first) + 6) % 7;
   const total = daysInMonth(data.year, data.month);
-  const days = Array.from({ length: total }, (_, i) => makeCalendarDate(data.year, data.month, i + 1));
+  // Whole weeks, padded with the neighbouring months' days (shown faded).
+  const cells = Array.from({ length: Math.ceil((lead + total) / 7) * 7 }, (_, i) => addDays(first, i - lead));
+  const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+  const inMonth = (d: string) => d.slice(0, 7) === data.monthKey;
+  const charged = (d: string) => (data.byDay[d] ?? []).reduce((sum, o) => sum + (o.paidAmount ?? o.amount), 0);
+  const weekTotals = weeks.map((w) => w.filter(inMonth).reduce((sum, d) => sum + charged(d), 0));
+  const biggestWeek = Math.max(...weekTotals);
+  // The next charge from today on, in this month. Outlined instead of filled.
+  const nextCharge = Object.keys(data.byDay).filter((d) => d >= data.today).sort()[0] ?? null;
 
   const dayItems = day ? (data.byDay[day] ?? []) : [];
 
   return (
     <section>
       <div className="flex items-center justify-between gap-2 pb-3">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-ink-faint">
-          {MONTH_NAMES[data.month - 1]} {data.year}
+        <p className="text-2xl font-bold tracking-tight leading-none">
+          {MONTH_NAMES[data.month - 1]} <span className="text-ink-faint font-bold">{data.year}</span>
         </p>
         <div className="flex items-center gap-1">
           {/* scroll={false}: after a Link navigation Next resets the scroll
@@ -84,66 +97,68 @@ export function SubscriptionCalendar({
         )}
       </div>
 
-      <div className="grid grid-cols-7 gap-1">
+      {/* Seven day columns and a narrower one for each week's total. */}
+      <div className="grid grid-cols-[repeat(7,minmax(0,1fr))_minmax(0,1.3fr)] gap-x-1 gap-y-2 lg:gap-x-2 lg:gap-y-3 items-center justify-items-center">
         {WEEKDAYS.map((d, i) => (
-          <span key={i} className="text-center text-[9px] font-bold uppercase tracking-widest text-ink-faint pb-1">
-            {d}
-          </span>
+          <span key={i} className="text-[10px] font-semibold text-ink-faint pb-1">{d}</span>
         ))}
-        {Array.from({ length: lead }, (_, i) => <span key={`lead-${i}`} />)}
-        {days.map((date) => {
-          const items = data.byDay[date] ?? [];
-          const isToday = date === data.today;
-          return (
-            <button
-              key={date}
-              type="button"
-              disabled={items.length === 0}
-              // Without this the only thing announced is the day number. The
-              // marks are aria-hidden, so a screen reader would have no way to
-              // know which days carry a charge — which is the whole grid.
-              aria-label={
-                items.length > 0
-                  ? `${MONTH_NAMES[data.month - 1]} ${Number(date.slice(8))}, ` +
-                    `${items.length} ${items.length === 1 ? 'charge' : 'charges'}`
-                  : undefined
+        <span className="text-[10px] font-semibold text-ink-faint pb-1">Week</span>
+        {weeks.map((week, w) => (
+          <Fragment key={week[0]}>
+            {week.map((date) => {
+              const items = inMonth(date) ? (data.byDay[date] ?? []) : [];
+              const isToday = date === data.today;
+              const isNext = date === nextCharge;
+              if (!inMonth(date)) {
+                return (
+                  <span key={date} className={cn('aspect-square w-full max-w-12 rounded-full flex items-center justify-center text-xs tabular-nums text-ink-faint/50',
+                    isToday && 'ring-1 ring-inset ring-ink text-ink')}>
+                    {dayOf(date)}
+                  </span>
+                );
               }
-              onClick={() => { setDay(date); setOpen(true); }}
-              className={cn(
-                // rounded-lg, not xl: this theme maps lg to 16px, which is on
-                // the 16/24/pill scale, and xl to 20px, which is not — and at a
-                // 43px cell a 20px radius turns the grid into circles.
-                'aspect-square rounded-lg bg-sand p-1 flex flex-col items-center justify-start gap-0.5',
-                'transition-colors disabled:cursor-default',
-                items.length > 0 && 'hover:bg-ink/10',
-                // Today is marked by an outline, not a fill: a filled cell
-                // would compete with the marks that carry the information.
-                isToday && 'ring-1 ring-inset ring-ink',
-              )}
-            >
-              <span className={cn('text-[10px] tabular-nums leading-none pt-0.5',
-                                   isToday ? 'font-bold text-ink' : 'text-ink-faint')}>
-                {date.slice(8)}
-              </span>
-              {items.length > 0 && (
-                <span className="flex items-center gap-0.5">
-                  {/* Two marks, not three: at 375px the grid gives each cell
-                      about 43px, and three 13px circles plus gaps fill it edge
-                      to edge with no room to breathe. */}
-                  {items.slice(0, 2).map((o) => (
-                    <SubscriptionMark key={o.subscriptionId} name={o.name} size={13}
-                                      className="bg-ink/15" />
-                  ))}
-                  {items.length > 2 && (
-                    <span className="text-[8px] font-bold tabular-nums text-ink-faint">
-                      +{items.length - 2}
-                    </span>
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  disabled={items.length === 0}
+                  // Without this the only thing announced is the day number or
+                  // an initial; a screen reader needs to hear there is a charge.
+                  aria-label={
+                    items.length > 0
+                      ? `${MONTH_NAMES[data.month - 1]} ${dayOf(date)}, ` +
+                        `${items.map((o) => o.name).join(', ')}`
+                      : undefined
+                  }
+                  onClick={() => { setDay(date); setOpen(true); }}
+                  className={cn(
+                    'relative aspect-square w-full max-w-12 rounded-full flex items-center justify-center text-xs tabular-nums',
+                    'transition-transform disabled:cursor-default',
+                    items.length === 0 && 'bg-card text-ink-soft',
+                    // A charge is a solid dot; the next one coming is an outline.
+                    items.length > 0 && !isNext && 'bg-accent text-white font-bold hover:scale-105',
+                    items.length > 0 && isNext && 'border-2 border-accent text-accent font-bold hover:scale-105',
+                    isToday && 'ring-1 ring-inset ring-ink text-ink font-bold',
                   )}
-                </span>
+                >
+                  {items.length > 0 ? items[0].name.trim().charAt(0).toUpperCase() : dayOf(date)}
+                  {items.length > 1 && (
+                    <span aria-hidden className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-ink ring-2 ring-paper" />
+                  )}
+                </button>
+              );
+            })}
+            <span className="text-[11px] font-semibold tabular-nums text-ink-soft">
+              {weekTotals[w] === 0 ? (
+                <span className="text-ink-faint/60">—</span>
+              ) : weekTotals[w] === biggestWeek ? (
+                <span className="rounded-full bg-accent text-white px-2 py-1">{wholeDollars(weekTotals[w])}</span>
+              ) : (
+                wholeDollars(weekTotals[w])
               )}
-            </button>
-          );
-        })}
+            </span>
+          </Fragment>
+        ))}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>

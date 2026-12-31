@@ -47,6 +47,9 @@ export interface AccountBalance {
   rewards: CardRewards | null;
   paymentDueDay: number | null;
   nextDue: NextDue | null;
+  statementDay: number | null;
+  /** Next statement closing date. Same shape as the due date. */
+  nextClose: NextDue | null;
 }
 
 export interface AccountDetail extends AccountBalance {
@@ -111,7 +114,7 @@ async function accountDeltas(userId: string): Promise<Map<string, number>> {
 
 /** The reward and due-date fields both account reads return. */
 function cardFields(
-  account: { type: string; rewards: CardRewards | null; paymentDueDay: number | null },
+  account: { type: string; rewards: CardRewards | null; paymentDueDay: number | null; statementDay: number | null },
   today: CalendarDate,
 ) {
   const isCard = account.type === 'credit_card';
@@ -119,6 +122,9 @@ function cardFields(
     rewards:       isCard ? account.rewards ?? null : null,
     paymentDueDay: isCard ? account.paymentDueDay ?? null : null,
     nextDue:       isCard && account.paymentDueDay ? nextDue(account.paymentDueDay, today) : null,
+    statementDay:  isCard ? account.statementDay ?? null : null,
+    // The closing date repeats monthly like the due date, so the same math applies.
+    nextClose:     isCard && account.statementDay ? nextDue(account.statementDay, today) : null,
   };
 }
 
@@ -391,13 +397,45 @@ export async function getMonthFlowAcrossAccounts(): Promise<{
 
 export async function updateCardSettings(
   id: string,
-  input: { base: number; categories: Record<string, number>; dueDay: number | null },
+  input: { base: number; categories: Record<string, number>; dueDay: number | null; statementDay: number | null },
 ): Promise<{ success: true } | { success: false; error: string }> {
   const user = await getUser();
   const cleaned = cleanRewards(input);
   if (!cleaned.ok) return { success: false, error: cleaned.error };
-  if (input.dueDay !== null && !isDueDay(input.dueDay)) {
-    return { success: false, error: 'The due day must be a whole number from 1 to 31.' };
+  const badDay = checkDays(input);
+  if (badDay) return { success: false, error: badDay };
+
+  const mine = and(eq(paymentMethods.id, id), eq(paymentMethods.userId, user.id));
+  const account = await db.query.paymentMethods.findFirst({ where: mine, columns: { type: true } });
+  if (!account || account.type !== 'credit_card') {
+    return { success: false, error: 'These settings only apply to a credit card.' };
+  }
+
+  await db.update(paymentMethods)
+    .set({ rewards: cleaned.rewards, paymentDueDay: input.dueDay, statementDay: input.statementDay, updatedAt: new Date() })
+    .where(mine);
+  revalidatePath('/accounts');
+  revalidatePath(`/accounts/${id}`);
+  revalidatePath('/accounts/best-card');
+  return { success: true };
+}
+
+function checkDays(input: { dueDay: number | null; statementDay: number | null }): string | null {
+  if (input.dueDay !== null && !isDueDay(input.dueDay)) return 'The due day must be a whole number from 1 to 31.';
+  if (input.statementDay !== null && !isDueDay(input.statementDay)) return 'The statement day must be a whole number from 1 to 31.';
+  return null;
+}
+
+/** The card's dates and limit, edited from the card itself. Rewards are left alone. */
+export async function updateCardDates(
+  id: string,
+  input: { dueDay: number | null; statementDay: number | null; creditLimit: number | null },
+): Promise<{ success: true } | { success: false; error: string }> {
+  const user = await getUser();
+  const badDay = checkDays(input);
+  if (badDay) return { success: false, error: badDay };
+  if (input.creditLimit !== null && !(Number.isFinite(input.creditLimit) && input.creditLimit > 0)) {
+    return { success: false, error: 'The credit limit must be a positive amount.' };
   }
 
   const mine = and(eq(paymentMethods.id, id), eq(paymentMethods.userId, user.id));
@@ -407,7 +445,7 @@ export async function updateCardSettings(
   }
 
   await db.update(paymentMethods)
-    .set({ rewards: cleaned.rewards, paymentDueDay: input.dueDay, updatedAt: new Date() })
+    .set({ paymentDueDay: input.dueDay, statementDay: input.statementDay, creditLimit: input.creditLimit, updatedAt: new Date() })
     .where(mine);
   revalidatePath('/accounts');
   revalidatePath(`/accounts/${id}`);

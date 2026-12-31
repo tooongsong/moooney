@@ -91,6 +91,7 @@ export default async function AccountDetailPage({
             accountId={detail.id}
             initial={detail.rewards}
             initialDueDay={detail.paymentDueDay}
+            initialStatementDay={detail.statementDay}
             categories={categories}
           />
         </section>
