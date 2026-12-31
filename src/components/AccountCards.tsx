@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Pencil } from 'lucide-react';
+import { List, Pencil } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AccountTypeIcon } from '@/components/AccountTypeIcon';
 import { CardDatesDialog } from '@/components/CardDatesDialog';
-import { isCloseSoon, payDownBy, REPORT_TARGET, type NextDue } from '@/lib/paymentDue';
-import { relativeDayLabel } from '@/lib/subscriptionSchedule';
+import { isCloseSoon, payDownBy, type NextDue } from '@/lib/paymentDue';
+import { dayOf } from '@/lib/dates';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import type { AccountBalance } from '@/app/actions/accounts';
 
@@ -34,7 +35,6 @@ function splitDigits(name: string): { title: string; digits: string | null } {
 }
 
 const shortDate = (d: string) => formatDate(d, { month: 'short', day: 'numeric' });
-const when = (n: NextDue) => `${shortDate(n.date)} · ${relativeDayLabel(n.daysAway)}`;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const wholeDollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 
@@ -47,6 +47,7 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
   const searchParams = useSearchParams();
   const [editing, setEditing] = useState<AccountBalance | null>(null);
   const [flipped, setFlipped] = useState<string | null>(null);
+  const reduce = useReducedMotion();
 
   function select(id: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -78,12 +79,12 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
               const soon = !!a.nextClose && isCloseSoon(a.nextClose, a.balance, a.creditLimit);
               const isFlipped = flipped === a.id;
               const face = `absolute inset-0 rounded-2xl p-4 flex flex-col justify-between text-left [backface-visibility:hidden] ${skin}`;
-              const chip = `rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest transition-colors ${
-                isCard ? 'bg-white/15 hover:bg-white/25' : isBank ? 'bg-paper/10 hover:bg-paper/20' : 'bg-sand hover:bg-line'}`;
+              const iconBtn = `h-7 w-7 rounded-full flex items-center justify-center transition-colors ${
+                isCard ? 'bg-white/15 hover:bg-white/30' : isBank ? 'bg-paper/10 hover:bg-paper/25' : 'bg-sand hover:bg-line'}`;
 
               return (
-                <div key={a.id} className="[perspective:1200px] transition-transform hover:-translate-y-0.5">
-                  <div
+                <motion.div key={a.id} className="[perspective:1200px]" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
+                  <motion.div
                     role="button"
                     tabIndex={0}
                     aria-label={`${a.name}, ${isFlipped ? 'details' : 'balance'}. Press to flip.`}
@@ -93,9 +94,14 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
                         e.preventDefault(); setFlipped(isFlipped ? null : a.id);
                       }
                     }}
-                    className={`relative aspect-[1.586] cursor-pointer rounded-2xl [transform-style:preserve-3d] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${
+                    className={`relative aspect-[1.586] cursor-pointer rounded-2xl [transform-style:preserve-3d] ${
                       selected === a.id ? 'ring-2 ring-offset-2 ring-offset-paper ring-ink' : ''}`}
-                    style={{ transform: isFlipped ? 'rotateY(180deg)' : 'none' }}
+                    // Switching variant replays the lift and tilt each flip; a
+                    // spring on the turn lets the card overshoot and settle.
+                    initial={false}
+                    animate={isFlipped ? 'back' : 'front'}
+                    variants={FLIP}
+                    transition={reduce ? { duration: 0 } : FLIP_TRANSITION}
                   >
                     {/* ── Front ── */}
                     <div className={face} aria-hidden={isFlipped}>
@@ -134,52 +140,53 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
                       </span>
                     </div>
 
-                    {/* ── Back ── */}
+                    {/* ── Back: the dates big, everything else one line ── */}
                     <div className={face} style={{ transform: 'rotateY(180deg)' }} aria-hidden={!isFlipped}>
-                      <dl className="space-y-0.5 text-[11px] tabular-nums">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className={`text-[9px] font-bold uppercase tracking-widest truncate ${soft}`}>{title}</span>
+                        <span className="flex gap-1.5 shrink-0">
+                          {isCard && (
+                            <button type="button" aria-label={`Edit ${a.name}`} tabIndex={isFlipped ? 0 : -1}
+                              onClick={(e) => { e.stopPropagation(); setEditing(a); }} className={iconBtn}>
+                              <Pencil className="h-3 w-3" />
+                            </button>
+                          )}
+                          <button type="button" tabIndex={isFlipped ? 0 : -1}
+                            aria-label={selected === a.id ? `Hide ${a.name} entries` : `Show ${a.name} entries`}
+                            aria-pressed={selected === a.id}
+                            onClick={(e) => { e.stopPropagation(); select(a.id); }}
+                            className={`${iconBtn} ${selected === a.id ? '!bg-current' : ''}`}>
+                            <List className={`h-3 w-3 ${selected === a.id ? (isCard ? 'text-accent' : 'text-ink') : ''}`} />
+                          </button>
+                        </span>
+                      </span>
+
+                      {isCard ? (
+                        <span className="grid grid-cols-2 gap-3">
+                          <DateBlock label="Closes" next={a.nextClose} soft={soft} />
+                          <DateBlock label="Due" next={a.nextDue} soft={soft} />
+                        </span>
+                      ) : (
+                        <span className="text-xl font-bold tracking-[0.2em] tabular-nums">{digits ?? '—'}</span>
+                      )}
+
+                      <span className={`flex items-end justify-between gap-2 text-[10px] font-semibold tabular-nums whitespace-nowrap ${soft}`}>
                         {isCard ? (
                           <>
-                            <Row label="Closes" value={a.nextClose ? when(a.nextClose) : 'Not set'} soft={soft} />
-                            <Row label="Due" value={a.nextDue ? when(a.nextDue) : 'Not set'} soft={soft} />
-                            <Row label="Limit"
-                              value={a.creditLimit ? `${wholeDollars(a.creditLimit)} · ${pct(used ?? 0)} used` : 'Not set'} soft={soft} />
+                            <span className={soon ? 'text-white' : ''}>
+                              {soon
+                                ? `Pay ${formatCurrency(payDownBy(a.balance, a.creditLimit))} first`
+                                : a.creditLimit ? `Limit ${wholeDollars(a.creditLimit)}` : 'No limit set'}
+                            </span>
+                            {used !== null && <span>{pct(used)} used</span>}
                           </>
                         ) : (
-                          <>
-                            <Row label="Type" value={TYPE_LABEL[a.type] ?? a.type} soft={soft} />
-                            {a.institution && <Row label="Bank" value={a.institution} soft={soft} />}
-                            {digits && <Row label="Account" value={digits} soft={soft} />}
-                          </>
+                          <span>{[TYPE_LABEL[a.type] ?? a.type, a.institution].filter(Boolean).join(' · ')}</span>
                         )}
-                      </dl>
-
-                      {isCard && a.creditLimit ? (
-                        <p className="text-[11px] font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
-                          {soon
-                            ? `Pay ${formatCurrency(payDownBy(a.balance, a.creditLimit))} first`
-                            : payDownBy(a.balance, a.creditLimit) > 0
-                              ? 'Reminder 5 days before it closes'
-                              : `Under ${pct(REPORT_TARGET)} · all good`}
-                        </p>
-                      ) : <span />}
-
-                      <span className="flex items-center justify-end gap-2">
-                        {isCard && (
-                          <button type="button" className={`${chip} inline-flex items-center gap-1`}
-                            onClick={(e) => { e.stopPropagation(); setEditing(a); }}
-                            tabIndex={isFlipped ? 0 : -1}>
-                            <Pencil className="h-3 w-3" /> Edit
-                          </button>
-                        )}
-                        <button type="button" className={chip}
-                          onClick={(e) => { e.stopPropagation(); select(a.id); }}
-                          tabIndex={isFlipped ? 0 : -1}>
-                          {selected === a.id ? 'Hide entries' : 'Entries →'}
-                        </button>
                       </span>
                     </div>
-                  </div>
-                </div>
+                  </motion.div>
+                </motion.div>
               );
             })}
           </div>
@@ -192,11 +199,30 @@ export function AccountCards({ groups, selected }: { groups: Group[]; selected: 
   );
 }
 
-function Row({ label, value, soft }: { label: string; value: string; soft: string }) {
+/** A date as a big day number, labelled above, with its month and how far off it is below. */
+function DateBlock({ label, next, soft }: { label: string; next: NextDue | null; soft: string }) {
+  const away = !next ? '' : next.daysAway === 0 ? 'today' : next.daysAway === 1 ? 'tomorrow' : `${next.daysAway} days`;
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className={soft}>{label}</dt>
-      <dd className="font-semibold truncate">{value}</dd>
-    </div>
+    <span className="min-w-0">
+      <span className={`block text-[9px] font-bold uppercase tracking-[0.2em] ${soft}`}>{label}</span>
+      <span className="block text-2xl font-bold tabular-nums leading-none mt-1">
+        {next ? String(dayOf(next.date)).padStart(2, '0') : '—'}
+      </span>
+      <span className={`block text-[10px] font-semibold mt-1 whitespace-nowrap ${soft}`}>
+        {next ? `${formatDate(next.date, { month: 'short' })} · ${away}` : 'not set'}
+      </span>
+    </span>
   );
 }
+
+// Each flip turns the card over on a spring, lifting and tipping it a little on
+// the way; the tilt leans the opposite way going back.
+const FLIP = {
+  front: { rotateY: 0, scale: [1, 1.06, 1], rotateZ: [0, 2, 0] },
+  back: { rotateY: 180, scale: [1, 1.06, 1], rotateZ: [0, -2, 0] },
+};
+const FLIP_TRANSITION = {
+  rotateY: { type: 'spring' as const, stiffness: 170, damping: 15 },
+  scale: { duration: 0.55, times: [0, 0.4, 1], ease: 'easeOut' as const },
+  rotateZ: { duration: 0.55, times: [0, 0.4, 1], ease: 'easeOut' as const },
+};
