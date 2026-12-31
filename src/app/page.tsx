@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight, Settings2 } from 'lucide-react';
 import { getHomeData } from '@/app/actions/transactions';
+import { getAccountBalances } from '@/app/actions/accounts';
+import { StatementReminders } from '@/components/PaymentDue';
 import { TransactionRow } from '@/components/TransactionRow';
 import { CategoryBreakdown } from '@/components/CategoryBreakdown';
 import { BottomNav } from '@/components/BottomNav';
@@ -16,7 +18,8 @@ function splitCurrency(amount: number) {
 }
 
 export default async function HomePage() {
-  const { monthSpend, todaySpend, monthIncome, monthBalance, categoryData, recent, today } = await getHomeData();
+  const [{ monthSpend, todaySpend, monthIncome, monthBalance, categoryData, recent, today }, accounts] =
+    await Promise.all([getHomeData(), getAccountBalances()]);
 
   const balanceSplit = splitCurrency(monthBalance);
   const monthShort = new Intl.DateTimeFormat('en-US', { month: 'short' })
@@ -51,6 +54,8 @@ export default async function HomePage() {
             </div>
             <ResponsiveAmount value={monthSpend} baseSize={72} minSize={28} split />
           </section>
+
+          <StatementReminders cards={accounts} />
 
           <section className="pb-8 border-b border-line">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-5">By category</h2>

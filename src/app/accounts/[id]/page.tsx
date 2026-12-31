@@ -7,7 +7,7 @@ import { AccountLedger } from '@/components/AccountLedger';
 import { BottomNav } from '@/components/BottomNav';
 import { EditBalanceDialog } from '@/components/EditBalanceDialog';
 import { CardRewardsEditor } from '@/components/CardRewardsEditor';
-import { PaymentDue } from '@/components/PaymentDue';
+import { CardDateLine } from '@/components/PaymentDue';
 import { getAllCategories } from '@/app/actions/manage';
 import { getAccountDetail, getAccountLedger } from '@/app/actions/accounts';
 import { formatCurrency } from '@/lib/utils';
@@ -59,9 +59,9 @@ export default async function AccountDetailPage({
             {formatCurrency(detail.creditLimit + detail.balance)} available of {formatCurrency(detail.creditLimit)} limit
           </p>
         )}
-        {detail.nextDue && (
+        {(detail.nextDue || detail.nextClose) && (
           <p className="text-xs font-semibold mt-2">
-            <PaymentDue next={detail.nextDue} balance={detail.balance} />
+            <CardDateLine card={detail} />
           </p>
         )}
       </section>
