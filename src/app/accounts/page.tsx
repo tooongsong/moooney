@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRightLeft, CreditCard, Plus } from 'lucide-react';
-import { PaymentDue } from '@/components/PaymentDue';
+import { CardDateLine } from '@/components/PaymentDue';
 import { AccountTypeIcon } from '@/components/AccountTypeIcon';
 import { BottomNav } from '@/components/BottomNav';
 import { QuickAddIsland } from '@/components/QuickAddIsland';
@@ -150,13 +150,11 @@ export default async function AccountsPage({
                           <span className="block text-sm font-semibold text-ink truncate">
                             {account.name}
                           </span>
-                          {(account.institution || account.nextDue) && (
+                          {(account.institution || account.nextDue || account.nextClose) && (
                             <span className="block text-[10px] text-ink-faint/60 truncate">
                               {account.institution}
-                              {account.institution && account.nextDue && ' · '}
-                              {account.nextDue && (
-                                <PaymentDue next={account.nextDue} balance={account.balance} className="font-semibold" />
-                              )}
+                              {account.institution && (account.nextDue || account.nextClose) && ' · '}
+                              <CardDateLine card={account} className="font-semibold" />
                             </span>
                           )}
                         </span>
