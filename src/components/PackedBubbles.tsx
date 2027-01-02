@@ -28,11 +28,15 @@ export function PackedBubbles({ data, height = 300, selected = null, onSelect }:
     return () => ro.disconnect();
   }, []);
 
+  // The ref'd box must render even when empty: the observer attaches once on
+  // mount, so an empty first month would leave width at 0 for every later one.
   if (data.length === 0) {
     return (
-      <p className="text-2xl font-bold tracking-tighter text-ink-faint leading-tight py-2">
-        NO SPENDING<br />YET.
-      </p>
+      <div ref={ref}>
+        <p className="text-2xl font-bold tracking-tighter text-ink-faint leading-tight py-2">
+          NO SPENDING<br />YET.
+        </p>
+      </div>
     );
   }
 
@@ -49,17 +53,18 @@ export function PackedBubbles({ data, height = 300, selected = null, onSelect }:
         const d = c.r * 2;
         const inner = Math.floor(d * 0.72);
         const fg = tone === 'sand' ? 'text-ink' : tone === 'ink' ? 'text-paper' : 'text-white';
+        const showName = entry.name.length * (c.r > 70 ? 8.5 : 7) <= inner && c.r > 34;
         return (
           <motion.button
             key={entry.name}
             type="button"
             aria-pressed={isSelected}
-            title={entry.name}
+            aria-label={entry.name}
             onClick={() => onSelect?.(isSelected ? null : entry.name)}
             initial={{ scale: 0.8, opacity: 0, left: c.x - c.r, top: c.y - c.r }}
             animate={{ scale: 1, opacity: 1, left: c.x - c.r, top: c.y - c.r }}
             transition={{ type: 'spring', stiffness: 260, damping: 28, delay: i * 0.03 }}
-            className="absolute rounded-full flex flex-col items-center justify-center text-center cursor-pointer hover:brightness-95"
+            className="group absolute hover:z-20 focus-visible:z-20 rounded-full flex flex-col items-center justify-center text-center cursor-pointer hover:brightness-95"
             style={{
               width: d,
               height: d,
@@ -68,7 +73,7 @@ export function PackedBubbles({ data, height = 300, selected = null, onSelect }:
             }}
           >
             {/* ~7px a character at 8px tracking-widest: skip names that would break mid-word. */}
-            {entry.name.length * (c.r > 70 ? 8.5 : 7) <= inner && c.r > 34 && (
+            {showName && (
               <span
                 className={`font-bold uppercase tracking-widest leading-tight mb-0.5 ${tone === 'sand' ? 'text-ink-faint' : tone === 'ink' ? 'text-paper/70' : 'text-white/75'}`}
                 style={{ fontSize: c.r > 70 ? 10 : 8, maxWidth: inner, overflowWrap: 'break-word' }}
@@ -84,6 +89,11 @@ export function PackedBubbles({ data, height = 300, selected = null, onSelect }:
               className="text-center leading-none"
               spanClassName={fg}
             />
+            {!showName && (
+              <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-10 whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                {entry.name}
+              </span>
+            )}
           </motion.button>
         );
       })}
