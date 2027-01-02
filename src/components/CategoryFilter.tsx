@@ -1,11 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CategoryBlocks } from '@/components/CategoryBlocks';
-
-/** Smaller than Overview's: this is a sidebar control, not the page's subject. */
-const MAX_SIZE = 96;
-const MIN_SIZE = 44;
+import { FilterList } from '@/components/FilterList';
 
 export function CategoryFilter({ categories }: { categories: { name: string; value: number }[] }) {
   const router = useRouter();
@@ -29,17 +25,7 @@ export function CategoryFilter({ categories }: { categories: { name: string; val
 
   return (
     <div className="space-y-3">
-      {/* Wraps. The old strip was flex + overflow-x-auto + no-scrollbar inside a
-          15rem column, so everything past the second pill was invisible and
-          unreachable, with nothing on screen to say more existed. */}
-      <CategoryBlocks
-        data={categories}
-        maxSize={MAX_SIZE}
-        minSize={MIN_SIZE}
-        selected={current}
-        onSelect={select}
-        labelOutside
-      />
+      <FilterList title="Categories" items={categories} selected={current} onSelect={select} />
       {current && (
         <button
           type="button"
